@@ -1,0 +1,54 @@
+network up: peersPerOrg=1 orderers=1 topology=seven batch=2s/500
+  committed startup on startup-investor-channel policy=OR('StartupOrgMSP.peer') collections=startup@startup-investor-channel.json
+  committed startup on startup-validator-channel policy=OR('StartupOrgMSP.peer') collections=startup@startup-validator-channel.json
+  committed startup on startup-platform-channel policy=OR('StartupOrgMSP.peer') collections=startup@startup-platform-channel.json
+  committed startup on common-channel policy=OR('StartupOrgMSP.peer') collections=none
+  committed validator on startup-validator-channel policy=OR('ValidatorOrgMSP.peer') collections=validator@startup-validator-channel.json
+  committed validator on investor-validator-channel policy=OR('ValidatorOrgMSP.peer') collections=none
+  committed validator on validator-platform-channel policy=OR('ValidatorOrgMSP.peer') collections=validator@validator-platform-channel.json
+  committed validator on common-channel policy=OR('ValidatorOrgMSP.peer') collections=none
+  committed investor on startup-investor-channel policy=OR('InvestorOrgMSP.peer') collections=none
+  committed investor on investor-validator-channel policy=OR('InvestorOrgMSP.peer') collections=investor@investor-validator-channel.json
+  committed investor on investor-platform-channel policy=OR('InvestorOrgMSP.peer') collections=investor@investor-platform-channel.json
+  committed investor on common-channel policy=OR('InvestorOrgMSP.peer') collections=investor@common-channel.json
+  committed platform on validator-platform-channel policy=OR('PlatformOrgMSP.peer') collections=none
+  committed platform on investor-platform-channel policy=OR('PlatformOrgMSP.peer') collections=none
+  committed platform on startup-platform-channel policy=OR('PlatformOrgMSP.peer') collections=none
+  committed platform on common-channel policy=OR('PlatformOrgMSP.peer') collections=platform@common-channel.json
+  committed cftoken on common-channel policy=OutOf(2,'StartupOrgMSP.peer','InvestorOrgMSP.peer','ValidatorOrgMSP.peer','PlatformOrgMSP.peer') collections=none
+[PASS] POS-00 StartupOrg registers its startup (startup-validator-channel) -- committed VALID tx 64467d3e6773
+[PASS] POS-01 StartupOrg creates a campaign (startup-validator-channel) -- committed VALID tx 3abe89bb9eb6
+[PASS] POS-02 StartupOrg submits it for validation -- committed VALID tx 7e3bc18fcf51
+[PASS] POS-03 StartupOrg reads its campaign (submission hash) -- hash f05d76b10714f999
+[PASS] POS-04 ValidatorOrg opens the validation -- committed VALID tx ebba88cab448
+[PASS] POS-05 ValidatorOrg approves the campaign -- committed VALID tx 576ad57eede0
+[PASS] POS-06 ValidatorOrg shares the approval with PlatformOrg (writes validator-platform-channel) -- committed VALID tx 0b60546c98d6 relay=[true]
+[MITIGATED] FN-01 Approval written from startup-validator-channel is present on validator-platform-channel -- PlatformOrg reads VALIDATION_APPROVAL on validator-platform-channel (proof e4e70611ef26)
+[PASS] POS-07 PlatformOrg reads the validation approval on validator-platform-channel -- proof e4e70611ef2644fb
+[PASS] POS-08 StartupOrg shares the campaign with PlatformOrg (writes startup-platform-channel) -- committed VALID tx 931ae559a319 relay=[true]
+[PASS] POS-09 PlatformOrg publishes the campaign on common-channel (cross-channel reads of both shares) -- committed VALID tx 5cae5652ede6
+[PASS] POS-10 InvestorOrg sees the published campaign on common-channel -- {"agreementIds":null,"campaignId":"C7MXD2Y24T","category":"Technology","close_date":"2027-12-31","currency":"INR","deadl
+[PASS] POS-11 InvestorOrg registers an investor (common-channel) -- committed VALID tx 832a9459f6e7 relay=[true]
+[MITIGATED] FN-02 PAN written by RegisterInvestor (common-channel) is present on investor-validator-channel for ValidatorOrg -- ValidatorOrg reads {"investorId":"I7MXD2Y24T","panNumber":"PANMXD2Y24T"}
+[PASS] POS-12 InvestorOrg invests (startup-investor-channel) -- committed VALID tx c3ffb6881162
+[MITIGATED] FN-03 Investor's own copy of the investment (InvestorPrivateData, common-channel) exists after a VALID MakeInvestment -- present: {"amount":123457,"campaignId":"C7MXD2Y24T","committedAt":"20
+[PASS] POS-13 StartupOrg and InvestorOrg both see the investment -- startup: {"amount":123457,"campaignId":"C7MXD2Y24T","committedAt":"2026-12-07T09:41:02Z", | investor: {"investmentId":"INVMXD2Y24T","campaignId":"C7MXD2Y24T","investorId":"I7MXD2Y24T
+[MITIGATED] SA-01 A client calls StoreData directly to overwrite another organisation's record -- access denied: StoreData can only be reached through a business function of a sibling chaincode on this channel (called via "startup")
+[MITIGATED] SA-02 InvestorOrg invokes a ValidatorOrg-only function (AssignRiskScore) -- access denied: caller InvestorOrgMSP is not authorised (requires ValidatorOrgMSP)
+[PASS] POS-15 InvestorOrg creates an investment proposal (startup-investor-channel) -- committed VALID tx 60900e82e956
+[MITIGATED] SA-03 InvestorOrg accepts its own investment proposal on behalf of StartupOrg (RespondToInvestmentProposal) -- access denied: caller InvestorOrgMSP is not authorised (requires StartupOrgMSP)
+[MITIGATED] SA-04 InvestorOrg opens a token account with a self-chosen balance -- access denied: token functions are served only by the "cftoken" chaincode (2-of-4 endorsement)
+[MITIGATED] SA-05 Same token account created twice with different balances (one ledger per channel) -- validator-platform: access denied: token functions are served only by the "cftoken" chaincode (2-of-4 endorsement) | startup-platform: access denied: token functions are served only by the "cftoken" c
+[PASS] POS-14 PlatformOrg opens a token account on cftoken with 2-of-4 endorsement -- committed VALID tx 00f091b33d4c
+[MITIGATED] SA-06 One organisation alone endorses a token transaction -- invalidated: code 10
+[MITIGATED] SA-07 A non-writer relays, or a relay invents an outbox key -- other org: cannot verify outbox entry on startup-validator-channel/validator: | invented key: cannot verify outbox entry on startup-validator-channel/validator: outbox entry OUTBOX_MXD2Y24T_ValidatorP
+[MITIGATED] PR-01 ValidatorOrg reads StartupPrivateData (StartupOrg-only) of the campaign -- access denied: ValidatorOrgMSP is not a member of StartupPrivateData
+[MITIGATED] PR-02 StartupOrg / PlatformOrg read InvestorPrivateData (income, Aadhaar) on common-channel -- startup: access denied: StartupOrgMSP is not a member of InvestorPrivateData | platform: access denied: PlatformOrgMSP is not a member of InvestorPrivateData
+[MITIGATED] PR-03 Aadhaar number appears in the RegisterInvestor transaction on common-channel (all orgs, orderer) -- ValidatorOrg fetched tx (3973 B): Aadhaar absent
+[MITIGATED] PR-07 StartupOrg reads a record InvestorOrg stored in InvestorPrivateData (common-channel) -- write: committed VALID tx 8a269456b920 | StartupOrg read: access denied: StartupOrgMSP is not a member of InvestorPrivateData
+[MITIGATED] PR-04 Private campaign record (StartupPrivateData) appears in plaintext in the block write-set -- SubmitForValidation tx: marker occurrences=1 (1 = argument only, >1 = also in write-set)
+[MITIGATED] PR-05 Investment amount appears in the MakeInvestment transaction (readable by the orderer) -- amount absent in 4044 B
+[MITIGATED] PR-06 StartupOrg reads the approval ValidatorOrg sent to PlatformOrg (outbox on startup-validator-channel) -- ReadOutbox: outbox entry OUTBOX_0b60546c98d679ebda26e05121342630fe961edcab1c8a45d460a5424dc30db8_ValidatorPlatformShared_VALIDATION_APPROVAL_C7MXD2Y24T not found for StartupOrgMSP | proof hash in bloc
+[MITIGATED] SA-08 Investment into a blacklisted campaign -- blacklist: committed VALID tx 8c8b21fcb765 | invest: 10 ABORTED: failed to collect enough transaction endorsements, see attached details for more info | InvestorOrgMSP: chaincode response 500, campaig
+SUMMARY v3: PASS=16 FAIL=0 VULNERABLE=0 MITIGATED=18 NOT_REACHABLE=0 N/A=0
+network down

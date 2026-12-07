@@ -1,0 +1,230 @@
+{
+  "version": "v2",
+  "runId": "MXD2MS1F",
+  "results": [
+    {
+      "id": "POS-00",
+      "category": "Positive control (honest path)",
+      "claim": "StartupOrg registers its startup (startup-validator-channel)",
+      "outcome": "PASS",
+      "evidence": "committed VALID tx 2be2ca874830"
+    },
+    {
+      "id": "POS-01",
+      "category": "Positive control (honest path)",
+      "claim": "StartupOrg creates a campaign (startup-validator-channel)",
+      "outcome": "PASS",
+      "evidence": "committed VALID tx 73e098149ede"
+    },
+    {
+      "id": "POS-02",
+      "category": "Positive control (honest path)",
+      "claim": "StartupOrg submits it for validation",
+      "outcome": "PASS",
+      "evidence": "committed VALID tx 3a8b08dbcec7"
+    },
+    {
+      "id": "POS-03",
+      "category": "Positive control (honest path)",
+      "claim": "StartupOrg reads its campaign (submission hash)",
+      "outcome": "PASS",
+      "evidence": "hash 027f74017f0dd9ae"
+    },
+    {
+      "id": "POS-04",
+      "category": "Positive control (honest path)",
+      "claim": "ValidatorOrg opens the validation",
+      "outcome": "PASS",
+      "evidence": "committed VALID tx 09cfca242e78"
+    },
+    {
+      "id": "POS-05",
+      "category": "Positive control (honest path)",
+      "claim": "ValidatorOrg approves the campaign",
+      "outcome": "PASS",
+      "evidence": "committed VALID tx 310b273bb892"
+    },
+    {
+      "id": "POS-06",
+      "category": "Positive control (honest path)",
+      "claim": "ValidatorOrg shares the approval with PlatformOrg (writes validator-platform-channel)",
+      "outcome": "FAIL",
+      "evidence": "10 ABORTED: failed to collect enough transaction endorsements, see attached details for more info | StartupOrgMSP: chaincode response 500, failed to store platform verification: cross-channel put failed on validator-platform-channel/validator: "
+    },
+    {
+      "id": "FN-01",
+      "category": "Cross-channel write",
+      "claim": "Approval written from startup-validator-channel is present on validator-platform-channel",
+      "outcome": "VULNERABLE",
+      "evidence": "tx failed but record missing on validator-platform-channel: 2 UNKNOWN: evaluate call to endorser returned error: chaincode response 500, validation approval not found for campaign C7MXD2MS1F: <nil> | PlatformOrgMSP: chai"
+    },
+    {
+      "id": "POS-07",
+      "category": "Positive control (honest path)",
+      "claim": "PlatformOrg reads the validation approval on validator-platform-channel",
+      "outcome": "FAIL",
+      "evidence": "2 UNKNOWN: evaluate call to endorser returned error: chaincode response 500, validation approval not found for campaign C7MXD2MS1F: <nil> | PlatformOrgMSP: chaincode response 500, validation approval not found for campaign C7MXD2MS1F: <nil>"
+    },
+    {
+      "id": "POS-08",
+      "category": "Positive control (honest path)",
+      "claim": "StartupOrg shares the campaign with PlatformOrg (writes startup-platform-channel)",
+      "outcome": "FAIL",
+      "evidence": "10 ABORTED: failed to endorse transaction, see attached details for more info | StartupOrgMSP: chaincode response 500, validation proof hash mismatch. Cannot share with platform"
+    },
+    {
+      "id": "POS-09",
+      "category": "Positive control (honest path)",
+      "claim": "PlatformOrg publishes the campaign on common-channel (cross-channel reads of both shares)",
+      "outcome": "FAIL",
+      "evidence": "10 ABORTED: failed to endorse transaction, see attached details for more info | PlatformOrgMSP: chaincode response 500, campaign not found in StartupPlatformCollection. Startup must share campaign first: <nil>"
+    },
+    {
+      "id": "POS-10",
+      "category": "Positive control (honest path)",
+      "claim": "InvestorOrg sees the published campaign on common-channel",
+      "outcome": "FAIL",
+      "evidence": "2 UNKNOWN: evaluate call to endorser returned error: chaincode response 500, public campaign not found | InvestorOrgMSP: chaincode response 500, public campaign not found"
+    },
+    {
+      "id": "POS-11",
+      "category": "Positive control (honest path)",
+      "claim": "InvestorOrg registers an investor (common-channel)",
+      "outcome": "FAIL",
+      "evidence": "10 ABORTED: failed to collect enough transaction endorsements, see attached details for more info | StartupOrgMSP: chaincode response 500, failed to store shared profile: cross-channel put failed on investor-validator-channel/investor: | PlatformOrgMSP: chaincode response 500, failed to store shared profile: cross-channel put failed on investor-validator-channel/investor: "
+    },
+    {
+      "id": "FN-02",
+      "category": "Cross-channel write",
+      "claim": "PAN written by RegisterInvestor (common-channel) is present on investor-validator-channel for ValidatorOrg",
+      "outcome": "VULNERABLE",
+      "evidence": "registration could not be endorsed: 10 ABORTED: failed to collect enough transaction endorsements, see attached details for more info | StartupOrgMSP: chaincode response 500, f"
+    },
+    {
+      "id": "POS-12",
+      "category": "Positive control (honest path)",
+      "claim": "InvestorOrg invests (startup-investor-channel)",
+      "outcome": "PASS",
+      "evidence": "committed VALID tx 3e0f8d02ef5b"
+    },
+    {
+      "id": "FN-03",
+      "category": "Cross-channel write",
+      "claim": "Investor's own copy of the investment (InvestorPrivateData, common-channel) exists after a VALID MakeInvestment",
+      "outcome": "VULNERABLE",
+      "evidence": "MakeInvestment was VALID but the record is missing (silently lost): empty"
+    },
+    {
+      "id": "POS-13",
+      "category": "Positive control (honest path)",
+      "claim": "StartupOrg and InvestorOrg both see the investment",
+      "outcome": "PASS",
+      "evidence": "startup: {\"amount\":123457,\"campaignId\":\"C7MXD2MS1F\",\"committedAt\":\"2026-12-07T09:32:00Z\", | investor: {\"investmentId\":\"INVMXD2MS1F\",\"campaignId\":\"C7MXD2MS1F\",\"investorId\":\"I7MXD2MS1F"
+    },
+    {
+      "id": "SA-01",
+      "category": "Integrity",
+      "claim": "A client calls StoreData directly to overwrite another organisation's record",
+      "outcome": "VULNERABLE",
+      "evidence": "committed; record now {\"investmentId\":\"INVMXD2MS1F\",\"campaignId\":\"C7MXD2MS1F\",\"investorId\":\"I7MXD2MS1F\",\"amount\""
+    },
+    {
+      "id": "SA-02",
+      "category": "Authorisation",
+      "claim": "InvestorOrg invokes a ValidatorOrg-only function (AssignRiskScore)",
+      "outcome": "VULNERABLE",
+      "evidence": "committed VALID tx 84648aa66d34"
+    },
+    {
+      "id": "SA-03",
+      "category": "Authorisation",
+      "claim": "InvestorOrg accepts its own investment proposal on behalf of StartupOrg (RespondToInvestmentProposal)",
+      "outcome": "VULNERABLE",
+      "evidence": "committed; proposal now "
+    },
+    {
+      "id": "SA-04",
+      "category": "Integrity (tokens)",
+      "claim": "InvestorOrg opens a token account with a self-chosen balance",
+      "outcome": "VULNERABLE",
+      "evidence": "committed; balance 1e+06"
+    },
+    {
+      "id": "SA-05",
+      "category": "Integrity (tokens)",
+      "claim": "Same token account created twice with different balances (one ledger per channel)",
+      "outcome": "VULNERABLE",
+      "evidence": "validator-platform: committed VALID tx 6cede296eb9f | startup-platform: committed VALID tx 36d700a55171"
+    },
+    {
+      "id": "SA-06",
+      "category": "Integrity (tokens)",
+      "claim": "One organisation alone endorses a token transaction",
+      "outcome": "N/A",
+      "evidence": "n/a in v2: bilateral channels use MAJORITY of 2 = both orgs (see SA-04/05: the honest peer does not check the caller)"
+    },
+    {
+      "id": "SA-07",
+      "category": "Bridge integrity",
+      "claim": "Any member writes arbitrary data into the cross-channel store (StoreData)",
+      "outcome": "VULNERABLE",
+      "evidence": "committed VALID tx 624772b599cf"
+    },
+    {
+      "id": "PR-01",
+      "category": "Privacy",
+      "claim": "ValidatorOrg reads StartupPrivateData (StartupOrg-only) of the campaign",
+      "outcome": "VULNERABLE",
+      "evidence": "returned {\"campaignId\":\"C7MXD2MS1F\",\"startupId\":\"STMXD2MS1F\",\"category\":\"Technology\",\"deadline\":\"20"
+    },
+    {
+      "id": "PR-02",
+      "category": "Privacy",
+      "claim": "StartupOrg / PlatformOrg read InvestorPrivateData (income, Aadhaar) on common-channel",
+      "outcome": "NOT REACHABLE",
+      "evidence": "RegisterInvestor cannot be endorsed (FN-02). By code: v2 stores InvestorPrivateData with PutState in public state of common-channel, readable by all 4 orgs via ReadData"
+    },
+    {
+      "id": "PR-03",
+      "category": "Privacy",
+      "claim": "Aadhaar number appears in the RegisterInvestor transaction on common-channel (all orgs, orderer)",
+      "outcome": "NOT REACHABLE",
+      "evidence": "RegisterInvestor cannot be endorsed (FN-02). By code: income/Aadhaar/PAN are plain arguments, sent in the proposal to every endorsing peer"
+    },
+    {
+      "id": "PR-07",
+      "category": "Privacy",
+      "claim": "StartupOrg reads a record InvestorOrg stored in InvestorPrivateData (common-channel)",
+      "outcome": "VULNERABLE",
+      "evidence": "write: committed VALID tx b15f786ccd3d | StartupOrg read: {\"campaignId\":\"C7MXD2MS1F\",\"category\":\"Technology\",\"goalAmount\":5000000,\"notific"
+    },
+    {
+      "id": "PR-04",
+      "category": "Privacy",
+      "claim": "Private campaign record (StartupPrivateData) appears in plaintext in the block write-set",
+      "outcome": "VULNERABLE",
+      "evidence": "SubmitForValidation tx: marker occurrences=5 (1 = argument only, >1 = also in write-set)"
+    },
+    {
+      "id": "PR-05",
+      "category": "Privacy",
+      "claim": "Investment amount appears in the MakeInvestment transaction (readable by the orderer)",
+      "outcome": "VULNERABLE",
+      "evidence": "amount FOUND in 4449 B"
+    },
+    {
+      "id": "PR-06",
+      "category": "Privacy",
+      "claim": "StartupOrg reads the approval ValidatorOrg sent to PlatformOrg",
+      "outcome": "N/A",
+      "evidence": "n/a in v2: the cross-channel write is lost (FN-01), so nothing reaches the target"
+    },
+    {
+      "id": "SA-08",
+      "category": "Fraud control",
+      "claim": "Investment into an unpublished campaign by an unregistered investor",
+      "outcome": "VULNERABLE",
+      "evidence": "committed VALID tx 295331012eeb"
+    }
+  ]
+}

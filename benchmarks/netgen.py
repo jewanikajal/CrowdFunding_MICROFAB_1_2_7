@@ -6,7 +6,7 @@ parameter the reviewers asked about be varied:
 
   --peers N        peers per organisation (4 orgs -> 4N peers in total)
   --orderers M     Raft (etcdraft) ordering nodes
-  --topology T     single | dual   (channel layout of the paper)
+  --topology T     single | dual | seven   (channel layouts of the paper)
   --batch-timeout  orderer BatchTimeout
   --batch-size     orderer MaxMessageCount
 
@@ -21,6 +21,16 @@ CHANNELS = {
         "governance-validation-channel": ["StartupOrg", "ValidatorOrg", "PlatformOrg"],
         "investment-execution-channel": ORGS,
     },
+    # seven-channel layout of CF_SevenChannel/MICROFAB.txt: six bilateral channels + one common channel
+    "seven": {
+        "startup-investor-channel": ["StartupOrg", "InvestorOrg"],
+        "startup-validator-channel": ["StartupOrg", "ValidatorOrg"],
+        "investor-validator-channel": ["InvestorOrg", "ValidatorOrg"],
+        "validator-platform-channel": ["ValidatorOrg", "PlatformOrg"],
+        "investor-platform-channel": ["InvestorOrg", "PlatformOrg"],
+        "startup-platform-channel": ["StartupOrg", "PlatformOrg"],
+        "common-channel": ORGS,
+    },
 }
 FABRIC_TAG = os.environ.get("FABRIC_TAG", "2.5")
 
@@ -33,7 +43,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--peers", type=int, default=1)
     ap.add_argument("--orderers", type=int, default=1)
-    ap.add_argument("--topology", choices=["single", "dual"], default="single")
+    ap.add_argument("--topology", choices=["single", "dual", "seven"], default="single")
     ap.add_argument("--batch-timeout", default="2s")
     ap.add_argument("--batch-size", type=int, default=500)
     ap.add_argument("--workdir", required=True)

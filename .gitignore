@@ -59,3 +59,9 @@ docker-compose.override.yml
 
 .github/*
 caliper-workspace/run-*.out
+
+# compiled chaincode binaries
+CF_SevenChannel/contractsv2/*/startuporg
+CF_SevenChannel/contractsv2/*/validatororg
+CF_SevenChannel/contractsv2/*/investororg
+CF_SevenChannel/contractsv2/*/platformorg

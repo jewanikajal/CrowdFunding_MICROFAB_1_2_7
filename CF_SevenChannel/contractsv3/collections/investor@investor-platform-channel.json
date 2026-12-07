@@ -1,0 +1,14 @@
+[
+  {
+    "name": "InvestorPlatformShared",
+    "policy": "OR('InvestorOrgMSP.member','PlatformOrgMSP.member')",
+    "requiredPeerCount": 1,
+    "maxPeerCount": 3,
+    "blockToLive": 0,
+    "memberOnlyRead": true,
+    "memberOnlyWrite": true,
+    "endorsementPolicy": {
+      "signaturePolicy": "OR('InvestorOrgMSP.peer','PlatformOrgMSP.peer')"
+    }
+  }
+]

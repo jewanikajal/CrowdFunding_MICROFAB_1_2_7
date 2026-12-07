@@ -1,0 +1,38 @@
+[
+  {
+    "name": "PlatformPrivateData",
+    "policy": "OR('PlatformOrgMSP.member')",
+    "requiredPeerCount": 0,
+    "maxPeerCount": 3,
+    "blockToLive": 0,
+    "memberOnlyRead": true,
+    "memberOnlyWrite": true,
+    "endorsementPolicy": {
+      "signaturePolicy": "OR('PlatformOrgMSP.peer')"
+    }
+  },
+  {
+    "name": "ThreePartyShared",
+    "policy": "OR('StartupOrgMSP.member','InvestorOrgMSP.member','PlatformOrgMSP.member')",
+    "requiredPeerCount": 1,
+    "maxPeerCount": 3,
+    "blockToLive": 0,
+    "memberOnlyRead": true,
+    "memberOnlyWrite": true,
+    "endorsementPolicy": {
+      "signaturePolicy": "OR('StartupOrgMSP.peer','InvestorOrgMSP.peer','PlatformOrgMSP.peer')"
+    }
+  },
+  {
+    "name": "AllOrgsShared",
+    "policy": "OR('StartupOrgMSP.member','InvestorOrgMSP.member','ValidatorOrgMSP.member','PlatformOrgMSP.member')",
+    "requiredPeerCount": 1,
+    "maxPeerCount": 3,
+    "blockToLive": 0,
+    "memberOnlyRead": true,
+    "memberOnlyWrite": true,
+    "endorsementPolicy": {
+      "signaturePolicy": "OR('StartupOrgMSP.peer','InvestorOrgMSP.peer','ValidatorOrgMSP.peer','PlatformOrgMSP.peer')"
+    }
+  }
+]

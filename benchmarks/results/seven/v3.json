@@ -1,0 +1,244 @@
+{
+  "version": "v3",
+  "runId": "MXD2Y24T",
+  "results": [
+    {
+      "id": "POS-00",
+      "category": "Positive control (honest path)",
+      "claim": "StartupOrg registers its startup (startup-validator-channel)",
+      "outcome": "PASS",
+      "evidence": "committed VALID tx 64467d3e6773"
+    },
+    {
+      "id": "POS-01",
+      "category": "Positive control (honest path)",
+      "claim": "StartupOrg creates a campaign (startup-validator-channel)",
+      "outcome": "PASS",
+      "evidence": "committed VALID tx 3abe89bb9eb6"
+    },
+    {
+      "id": "POS-02",
+      "category": "Positive control (honest path)",
+      "claim": "StartupOrg submits it for validation",
+      "outcome": "PASS",
+      "evidence": "committed VALID tx 7e3bc18fcf51"
+    },
+    {
+      "id": "POS-03",
+      "category": "Positive control (honest path)",
+      "claim": "StartupOrg reads its campaign (submission hash)",
+      "outcome": "PASS",
+      "evidence": "hash f05d76b10714f999"
+    },
+    {
+      "id": "POS-04",
+      "category": "Positive control (honest path)",
+      "claim": "ValidatorOrg opens the validation",
+      "outcome": "PASS",
+      "evidence": "committed VALID tx ebba88cab448"
+    },
+    {
+      "id": "POS-05",
+      "category": "Positive control (honest path)",
+      "claim": "ValidatorOrg approves the campaign",
+      "outcome": "PASS",
+      "evidence": "committed VALID tx 576ad57eede0"
+    },
+    {
+      "id": "POS-06",
+      "category": "Positive control (honest path)",
+      "claim": "ValidatorOrg shares the approval with PlatformOrg (writes validator-platform-channel)",
+      "outcome": "PASS",
+      "evidence": "committed VALID tx 0b60546c98d6 relay=[true]"
+    },
+    {
+      "id": "FN-01",
+      "category": "Cross-channel write",
+      "claim": "Approval written from startup-validator-channel is present on validator-platform-channel",
+      "outcome": "MITIGATED",
+      "evidence": "PlatformOrg reads VALIDATION_APPROVAL on validator-platform-channel (proof e4e70611ef26)"
+    },
+    {
+      "id": "POS-07",
+      "category": "Positive control (honest path)",
+      "claim": "PlatformOrg reads the validation approval on validator-platform-channel",
+      "outcome": "PASS",
+      "evidence": "proof e4e70611ef2644fb"
+    },
+    {
+      "id": "POS-08",
+      "category": "Positive control (honest path)",
+      "claim": "StartupOrg shares the campaign with PlatformOrg (writes startup-platform-channel)",
+      "outcome": "PASS",
+      "evidence": "committed VALID tx 931ae559a319 relay=[true]"
+    },
+    {
+      "id": "POS-09",
+      "category": "Positive control (honest path)",
+      "claim": "PlatformOrg publishes the campaign on common-channel (cross-channel reads of both shares)",
+      "outcome": "PASS",
+      "evidence": "committed VALID tx 5cae5652ede6"
+    },
+    {
+      "id": "POS-10",
+      "category": "Positive control (honest path)",
+      "claim": "InvestorOrg sees the published campaign on common-channel",
+      "outcome": "PASS",
+      "evidence": "{\"agreementIds\":null,\"campaignId\":\"C7MXD2Y24T\",\"category\":\"Technology\",\"close_date\":\"2027-12-31\",\"currency\":\"INR\",\"deadl"
+    },
+    {
+      "id": "POS-11",
+      "category": "Positive control (honest path)",
+      "claim": "InvestorOrg registers an investor (common-channel)",
+      "outcome": "PASS",
+      "evidence": "committed VALID tx 832a9459f6e7 relay=[true]"
+    },
+    {
+      "id": "FN-02",
+      "category": "Cross-channel write",
+      "claim": "PAN written by RegisterInvestor (common-channel) is present on investor-validator-channel for ValidatorOrg",
+      "outcome": "MITIGATED",
+      "evidence": "ValidatorOrg reads {\"investorId\":\"I7MXD2Y24T\",\"panNumber\":\"PANMXD2Y24T\"}"
+    },
+    {
+      "id": "POS-12",
+      "category": "Positive control (honest path)",
+      "claim": "InvestorOrg invests (startup-investor-channel)",
+      "outcome": "PASS",
+      "evidence": "committed VALID tx c3ffb6881162"
+    },
+    {
+      "id": "FN-03",
+      "category": "Cross-channel write",
+      "claim": "Investor's own copy of the investment (InvestorPrivateData, common-channel) exists after a VALID MakeInvestment",
+      "outcome": "MITIGATED",
+      "evidence": "present: {\"amount\":123457,\"campaignId\":\"C7MXD2Y24T\",\"committedAt\":\"20"
+    },
+    {
+      "id": "POS-13",
+      "category": "Positive control (honest path)",
+      "claim": "StartupOrg and InvestorOrg both see the investment",
+      "outcome": "PASS",
+      "evidence": "startup: {\"amount\":123457,\"campaignId\":\"C7MXD2Y24T\",\"committedAt\":\"2026-12-07T09:41:02Z\", | investor: {\"investmentId\":\"INVMXD2Y24T\",\"campaignId\":\"C7MXD2Y24T\",\"investorId\":\"I7MXD2Y24T"
+    },
+    {
+      "id": "SA-01",
+      "category": "Integrity",
+      "claim": "A client calls StoreData directly to overwrite another organisation's record",
+      "outcome": "MITIGATED",
+      "evidence": "access denied: StoreData can only be reached through a business function of a sibling chaincode on this channel (called via \"startup\")"
+    },
+    {
+      "id": "SA-02",
+      "category": "Authorisation",
+      "claim": "InvestorOrg invokes a ValidatorOrg-only function (AssignRiskScore)",
+      "outcome": "MITIGATED",
+      "evidence": "access denied: caller InvestorOrgMSP is not authorised (requires ValidatorOrgMSP)"
+    },
+    {
+      "id": "POS-15",
+      "category": "Positive control (honest path)",
+      "claim": "InvestorOrg creates an investment proposal (startup-investor-channel)",
+      "outcome": "PASS",
+      "evidence": "committed VALID tx 60900e82e956"
+    },
+    {
+      "id": "SA-03",
+      "category": "Authorisation",
+      "claim": "InvestorOrg accepts its own investment proposal on behalf of StartupOrg (RespondToInvestmentProposal)",
+      "outcome": "MITIGATED",
+      "evidence": "access denied: caller InvestorOrgMSP is not authorised (requires StartupOrgMSP)"
+    },
+    {
+      "id": "SA-04",
+      "category": "Integrity (tokens)",
+      "claim": "InvestorOrg opens a token account with a self-chosen balance",
+      "outcome": "MITIGATED",
+      "evidence": "access denied: token functions are served only by the \"cftoken\" chaincode (2-of-4 endorsement)"
+    },
+    {
+      "id": "SA-05",
+      "category": "Integrity (tokens)",
+      "claim": "Same token account created twice with different balances (one ledger per channel)",
+      "outcome": "MITIGATED",
+      "evidence": "validator-platform: access denied: token functions are served only by the \"cftoken\" chaincode (2-of-4 endorsement) | startup-platform: access denied: token functions are served only by the \"cftoken\" chaincode (2-of-4 endorsement)"
+    },
+    {
+      "id": "POS-14",
+      "category": "Positive control (honest path)",
+      "claim": "PlatformOrg opens a token account on cftoken with 2-of-4 endorsement",
+      "outcome": "PASS",
+      "evidence": "committed VALID tx 00f091b33d4c"
+    },
+    {
+      "id": "SA-06",
+      "category": "Integrity (tokens)",
+      "claim": "One organisation alone endorses a token transaction",
+      "outcome": "MITIGATED",
+      "evidence": "invalidated: code 10"
+    },
+    {
+      "id": "SA-07",
+      "category": "Bridge integrity",
+      "claim": "A non-writer relays, or a relay invents an outbox key",
+      "outcome": "MITIGATED",
+      "evidence": "other org: cannot verify outbox entry on startup-validator-channel/validator: | invented key: cannot verify outbox entry on startup-validator-channel/validator: outbox entry OUTBOX_MXD2Y24T_ValidatorPlatformShared_FAKE not found for ValidatorOrgMSP | replay by writer: no-op (ALREADY_APPLIED)"
+    },
+    {
+      "id": "PR-01",
+      "category": "Privacy",
+      "claim": "ValidatorOrg reads StartupPrivateData (StartupOrg-only) of the campaign",
+      "outcome": "MITIGATED",
+      "evidence": "access denied: ValidatorOrgMSP is not a member of StartupPrivateData"
+    },
+    {
+      "id": "PR-02",
+      "category": "Privacy",
+      "claim": "StartupOrg / PlatformOrg read InvestorPrivateData (income, Aadhaar) on common-channel",
+      "outcome": "MITIGATED",
+      "evidence": "startup: access denied: StartupOrgMSP is not a member of InvestorPrivateData | platform: access denied: PlatformOrgMSP is not a member of InvestorPrivateData"
+    },
+    {
+      "id": "PR-03",
+      "category": "Privacy",
+      "claim": "Aadhaar number appears in the RegisterInvestor transaction on common-channel (all orgs, orderer)",
+      "outcome": "MITIGATED",
+      "evidence": "ValidatorOrg fetched tx (3973 B): Aadhaar absent"
+    },
+    {
+      "id": "PR-07",
+      "category": "Privacy",
+      "claim": "StartupOrg reads a record InvestorOrg stored in InvestorPrivateData (common-channel)",
+      "outcome": "MITIGATED",
+      "evidence": "write: committed VALID tx 8a269456b920 | StartupOrg read: access denied: StartupOrgMSP is not a member of InvestorPrivateData"
+    },
+    {
+      "id": "PR-04",
+      "category": "Privacy",
+      "claim": "Private campaign record (StartupPrivateData) appears in plaintext in the block write-set",
+      "outcome": "MITIGATED",
+      "evidence": "SubmitForValidation tx: marker occurrences=1 (1 = argument only, >1 = also in write-set)"
+    },
+    {
+      "id": "PR-05",
+      "category": "Privacy",
+      "claim": "Investment amount appears in the MakeInvestment transaction (readable by the orderer)",
+      "outcome": "MITIGATED",
+      "evidence": "amount absent in 4044 B"
+    },
+    {
+      "id": "PR-06",
+      "category": "Privacy",
+      "claim": "StartupOrg reads the approval ValidatorOrg sent to PlatformOrg (outbox on startup-validator-channel)",
+      "outcome": "MITIGATED",
+      "evidence": "ReadOutbox: outbox entry OUTBOX_0b60546c98d679ebda26e05121342630fe961edcab1c8a45d460a5424dc30db8_ValidatorPlatformShared_VALIDATION_APPROVAL_C7MXD2Y24T not found for StartupOrgMSP | proof hash in block: no"
+    },
+    {
+      "id": "SA-08",
+      "category": "Fraud control",
+      "claim": "Investment into a blacklisted campaign",
+      "outcome": "MITIGATED",
+      "evidence": "blacklist: committed VALID tx 8c8b21fcb765 | invest: 10 ABORTED: failed to collect enough transaction endorsements, see attached details for more info | InvestorOrgMSP: chaincode response 500, campaign C7MXD2Y24T is blacklisted (fraud control): investments are not accepted"
+    }
+  ]
+}

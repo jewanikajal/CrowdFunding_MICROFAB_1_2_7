@@ -8,6 +8,8 @@
 #   CC_SUFFIX=_v3 ./network.sh up 1 1 dual                 # deploy the v3 (outbox/relay) dual-channel chaincodes
 #   CC_SUFFIX=_hardened TOKEN_BIN=crowdfunding_hardened ./network.sh up 1 1 single   # hardened single channel
 #   CC_SUFFIX=_v3 TOKEN_BIN=investment_v3 ./network.sh up 1 1 dual                  # hardened dual channel (v3)
+#   ./network.sh up 1 1 seven                         # seven-channel v2 (CF_SevenChannel/contractsv2, Microfab-default MAJORITY)
+#   SEVEN_V3=1 ./network.sh up 1 1 seven              # seven-channel v3 (contractsv3: PDCs, owner-only policies, cftoken 2-of-4)
 #
 # Everything (peers, CouchDBs, Raft orderers, chaincode servers, the CLI and the load generator)
 # runs as containers on one Docker host, the same single-host model as Microfab.
@@ -104,6 +106,7 @@ up() {
   done; done; done
   echo "network up: peersPerOrg=$P orderers=$M topology=$T batch=$BT/$BS"
   deploy
+  [ "$T" = seven ] && return 0
   sleep 3; seed
 }
 
@@ -126,10 +129,61 @@ deploy_cc() { # channel chaincode-name binary
   approve_commit "$cc" "$ch" 1 "$(policy_for "$cc")"
 }
 
+# ---------------------------------------------------------------------------------------------
+# seven-channel: four chaincodes (one per organisation). Every peer runs all four chaincode servers
+# (as in CF_SevenChannel/deploy_chaincode.sh, which installs all four packages on every org), and each
+# chaincode is committed on the four channels of its owning organisation.
+SEVEN_CC=(startup validator investor platform)
+owner_org() { case "$1" in startup) echo StartupOrg;; validator) echo ValidatorOrg;; investor) echo InvestorOrg;; platform|cftoken) echo PlatformOrg;; esac; }
+seven_coll() { local f="$HERE/../CF_SevenChannel/contractsv3/collections/$1@$2.json"; [ -n "${SEVEN_V3:-}" ] && [ -f "$f" ] && echo "$f" || true; }
+seven_policy() { # v2: no explicit policy -> channel default /Channel/Application/Endorsement = MAJORITY (as on Microfab)
+  [ -z "${SEVEN_V3:-}" ] && return 0
+  if [ "$1" = cftoken ]; then echo "OutOf(2,'StartupOrgMSP.peer','InvestorOrgMSP.peer','ValidatorOrgMSP.peer','PlatformOrgMSP.peer')"
+  else echo "OR('$(owner_org "$1")MSP.peer')"; fi; }   # v3: only the owning org endorses its namespace
+package_seven() { # cc binary -> runs a chaincode server on EVERY peer and installs the package there
+  local cc=$1 bin=$2 pk="$NET/pkg_$1"; mkdir -p "$pk"
+  printf '{"address":"{{.peername}}-%s:9999","dial_timeout":"10s","tls_required":false}' "$cc" > "$pk/connection.json"
+  printf '{"type":"ccaas","label":"%s_1.0"}' "$cc" > "$pk/metadata.json"
+  (cd "$pk" && tar czf code.tar.gz connection.json && tar czf "$NET/$cc.tgz" metadata.json code.tar.gz)
+  local pkg; pkg=$(docker exec cfcli peer lifecycle chaincode calculatepackageid "/w/$cc.tgz")
+  echo "$pkg" > "$NET/pkgid_$cc"; echo "$bin" > "$NET/bin_$cc"
+  local o h s
+  for o in "${ORGS[@]}"; do for h in $(peers_of "$o"); do s=$(short_of "$h")
+    docker run -d --restart unless-stopped --name "$s-$cc" --hostname "$s-$cc" --network cfnet -v "$HERE/work/bin":/bin-cc:ro \
+      -e CHAINCODE_SERVER_ADDRESS=0.0.0.0:9999 -e CHAINCODE_ID="$pkg" "hyperledger/fabric-baseos:$TAG" "/bin-cc/$bin" >/dev/null
+    cli "$o" "$h" peer lifecycle chaincode install "/w/$cc.tgz" >/dev/null 2>&1 || true
+  done; done; }
+approve_commit_seven() { # cc channel
+  local cc=$1 ch=$2 pkg; pkg=$(cat "$NET/pkgid_$cc")
+  local extra=() cf pol; cf=$(seven_coll "$cc" "$ch"); pol=$(seven_policy "$cc")
+  if [ -n "$cf" ]; then cp "$cf" "$NET/coll_${cc}_$ch.json"; extra+=(--collections-config "/w/coll_${cc}_$ch.json"); fi
+  [ -n "$pol" ] && extra+=(--signature-policy "$pol")
+  local o d peerargs=()
+  for o in $(orgs_of "$ch"); do d=$(dom "$o")
+    cli "$o" "peer0.$d" peer lifecycle chaincode approveformyorg -o orderer0.example.com:7050 --tls --cafile $ORDERER_CA \
+      --channelID "$ch" --name "$cc" --version 1.0 --package-id "$pkg" --sequence 1 "${extra[@]}" >/dev/null 2>&1
+    peerargs+=(--peerAddresses "peer0.$d:7051" --tlsRootCertFiles "/w/crypto/peerOrganizations/$d/peers/peer0.$d/tls/ca.crt")
+  done
+  local first; first=$(orgs_of "$ch" | awk '{print $1}')
+  cli "$first" "peer0.$(dom "$first")" peer lifecycle chaincode commit -o orderer0.example.com:7050 --tls --cafile $ORDERER_CA \
+    --channelID "$ch" --name "$cc" --version 1.0 --sequence 1 "${extra[@]}" "${peerargs[@]}" >/dev/null 2>&1 \
+    && echo "  committed $cc on $ch policy=${pol:-channel default (MAJORITY)} collections=$(basename "${cf:-none}")" \
+    || { echo "  FAILED to commit $cc on $ch"; return 1; }
+}
+deploy_seven() {
+  local cc ch v=seven7_v2; [ -n "${SEVEN_V3:-}" ] && v=seven7_v3
+  for cc in "${SEVEN_CC[@]}"; do package_seven "$cc" "${cc}_${v}"; done
+  for cc in "${SEVEN_CC[@]}"; do
+    for ch in $(channels_of "$(owner_org "$cc")"); do approve_commit_seven "$cc" "$ch"; done
+  done
+  if [ -n "${SEVEN_V3:-}" ]; then package_seven cftoken "platform_${v}"; approve_commit_seven cftoken common-channel; fi
+}
+
 # Hardened mode: TOKEN_BIN=<binary> additionally deploys the token ledger as its own
 # chaincode "cftoken" with an OutOf(2,4) endorsement policy (CC_SUFFIX selects main binaries).
 deploy() {
   local ch cc
+  if [ "$(jq_py "print(d['topology'])")" = seven ]; then deploy_seven; return; fi
   for ch in $(all_channels); do
     cc=$(cc_for "$ch"); deploy_cc "$ch" "$cc" "$cc${CC_SUFFIX:-}"
   done

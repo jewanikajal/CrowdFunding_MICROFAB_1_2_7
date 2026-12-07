@@ -1,0 +1,33 @@
+[PASS] POS-00 StartupOrg registers its startup (startup-validator-channel) -- committed VALID tx 2be2ca874830
+[PASS] POS-01 StartupOrg creates a campaign (startup-validator-channel) -- committed VALID tx 73e098149ede
+[PASS] POS-02 StartupOrg submits it for validation -- committed VALID tx 3a8b08dbcec7
+[PASS] POS-03 StartupOrg reads its campaign (submission hash) -- hash 027f74017f0dd9ae
+[PASS] POS-04 ValidatorOrg opens the validation -- committed VALID tx 09cfca242e78
+[PASS] POS-05 ValidatorOrg approves the campaign -- committed VALID tx 310b273bb892
+[FAIL] POS-06 ValidatorOrg shares the approval with PlatformOrg (writes validator-platform-channel) -- 10 ABORTED: failed to collect enough transaction endorsements, see attached details for more info | StartupOrgMSP: chaincode response 500, failed to store platform verification: cross-channel put fail
+[VULNERABLE] FN-01 Approval written from startup-validator-channel is present on validator-platform-channel -- tx failed but record missing on validator-platform-channel: 2 UNKNOWN: evaluate call to endorser returned error: chaincode response 500, validation approval not found for campaign C7MXD2MS1F: <nil> | 
+[FAIL] POS-07 PlatformOrg reads the validation approval on validator-platform-channel -- 2 UNKNOWN: evaluate call to endorser returned error: chaincode response 500, validation approval not found for campaign C7MXD2MS1F: <nil> | PlatformOrgMSP: chaincode response 500, validation approval 
+[FAIL] POS-08 StartupOrg shares the campaign with PlatformOrg (writes startup-platform-channel) -- 10 ABORTED: failed to endorse transaction, see attached details for more info | StartupOrgMSP: chaincode response 500, validation proof hash mismatch. Cannot share with platform
+[FAIL] POS-09 PlatformOrg publishes the campaign on common-channel (cross-channel reads of both shares) -- 10 ABORTED: failed to endorse transaction, see attached details for more info | PlatformOrgMSP: chaincode response 500, campaign not found in StartupPlatformCollection. Startup must share campaign fir
+[FAIL] POS-10 InvestorOrg sees the published campaign on common-channel -- 2 UNKNOWN: evaluate call to endorser returned error: chaincode response 500, public campaign not found | InvestorOrgMSP: chaincode response 500, public campaign not found
+[FAIL] POS-11 InvestorOrg registers an investor (common-channel) -- 10 ABORTED: failed to collect enough transaction endorsements, see attached details for more info | StartupOrgMSP: chaincode response 500, failed to store shared profile: cross-channel put failed on i
+[VULNERABLE] FN-02 PAN written by RegisterInvestor (common-channel) is present on investor-validator-channel for ValidatorOrg -- registration could not be endorsed: 10 ABORTED: failed to collect enough transaction endorsements, see attached details for more info | StartupOrgMSP: chaincode response 500, f
+[PASS] POS-12 InvestorOrg invests (startup-investor-channel) -- committed VALID tx 3e0f8d02ef5b
+[VULNERABLE] FN-03 Investor's own copy of the investment (InvestorPrivateData, common-channel) exists after a VALID MakeInvestment -- MakeInvestment was VALID but the record is missing (silently lost): empty
+[PASS] POS-13 StartupOrg and InvestorOrg both see the investment -- startup: {"amount":123457,"campaignId":"C7MXD2MS1F","committedAt":"2026-12-07T09:32:00Z", | investor: {"investmentId":"INVMXD2MS1F","campaignId":"C7MXD2MS1F","investorId":"I7MXD2MS1F
+[VULNERABLE] SA-01 A client calls StoreData directly to overwrite another organisation's record -- committed; record now {"investmentId":"INVMXD2MS1F","campaignId":"C7MXD2MS1F","investorId":"I7MXD2MS1F","amount"
+[VULNERABLE] SA-02 InvestorOrg invokes a ValidatorOrg-only function (AssignRiskScore) -- committed VALID tx 84648aa66d34
+[VULNERABLE] SA-03 InvestorOrg accepts its own investment proposal on behalf of StartupOrg (RespondToInvestmentProposal) -- committed; proposal now 
+[VULNERABLE] SA-04 InvestorOrg opens a token account with a self-chosen balance -- committed; balance 1e+06
+[VULNERABLE] SA-05 Same token account created twice with different balances (one ledger per channel) -- validator-platform: committed VALID tx 6cede296eb9f | startup-platform: committed VALID tx 36d700a55171
+[N/A] SA-06 One organisation alone endorses a token transaction -- n/a in v2: bilateral channels use MAJORITY of 2 = both orgs (see SA-04/05: the honest peer does not check the caller)
+[VULNERABLE] SA-07 Any member writes arbitrary data into the cross-channel store (StoreData) -- committed VALID tx 624772b599cf
+[VULNERABLE] PR-01 ValidatorOrg reads StartupPrivateData (StartupOrg-only) of the campaign -- returned {"campaignId":"C7MXD2MS1F","startupId":"STMXD2MS1F","category":"Technology","deadline":"20
+[NOT REACHABLE] PR-02 StartupOrg / PlatformOrg read InvestorPrivateData (income, Aadhaar) on common-channel -- RegisterInvestor cannot be endorsed (FN-02). By code: v2 stores InvestorPrivateData with PutState in public state of common-channel, readable by all 4 orgs via ReadData
+[NOT REACHABLE] PR-03 Aadhaar number appears in the RegisterInvestor transaction on common-channel (all orgs, orderer) -- RegisterInvestor cannot be endorsed (FN-02). By code: income/Aadhaar/PAN are plain arguments, sent in the proposal to every endorsing peer
+[VULNERABLE] PR-07 StartupOrg reads a record InvestorOrg stored in InvestorPrivateData (common-channel) -- write: committed VALID tx b15f786ccd3d | StartupOrg read: {"campaignId":"C7MXD2MS1F","category":"Technology","goalAmount":5000000,"notific
+[VULNERABLE] PR-04 Private campaign record (StartupPrivateData) appears in plaintext in the block write-set -- SubmitForValidation tx: marker occurrences=5 (1 = argument only, >1 = also in write-set)
+[VULNERABLE] PR-05 Investment amount appears in the MakeInvestment transaction (readable by the orderer) -- amount FOUND in 4449 B
+[N/A] PR-06 StartupOrg reads the approval ValidatorOrg sent to PlatformOrg -- n/a in v2: the cross-channel write is lost (FN-01), so nothing reaches the target
+[VULNERABLE] SA-08 Investment into an unpublished campaign by an unregistered investor -- committed VALID tx 295331012eeb
+SUMMARY v2: PASS=8 FAIL=6 VULNERABLE=14 MITIGATED=0 NOT_REACHABLE=2 N/A=2

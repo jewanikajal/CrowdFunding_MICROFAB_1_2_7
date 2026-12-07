@@ -19,3 +19,8 @@ build investment   "$ROOT/CF_DualChannel/crowdfunding_dualchannel_v2/contracts/i
 # v3: verifiable outbox + relay cross-channel synchronisation + security hardening
 build governance_v3 "$ROOT/CF_DualChannel/crowdfunding_dualchannel_v3/contracts/governance"
 build investment_v3 "$ROOT/CF_DualChannel/crowdfunding_dualchannel_v3/contracts/investment"
+# seven-channel: v2 (as published) and v3 (hardened: PDCs, private outbox bridge, role guard, cftoken)
+for o in startup validator investor platform; do
+  build "${o}_seven7_v2" "$ROOT/CF_SevenChannel/contractsv2/${o}org"
+  build "${o}_seven7_v3" "$ROOT/CF_SevenChannel/contractsv3/${o}org"
+done
